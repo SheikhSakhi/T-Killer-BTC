@@ -1,8 +1,8 @@
 # T-Killer: daily dashboard
 
-_Updated 2026-11-27 22:45 UTC · mode paper_
+_Updated 2026-11-28 22:45 UTC · mode paper_
 
-## Plan for 2026-11-28
+## Plan for 2026-11-29
 
 | # | Coin | Strategy | Session | Train trades | Train avg R | t | Last 30d avg R |
 |---|---|---|---|---|---|---|---|
