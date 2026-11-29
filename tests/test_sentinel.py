@@ -1,0 +1,45 @@
+import numpy as np
+import pandas as pd
+
+from tk import sentinel as S
+
+
+def tape(n=3000, seed=0):
+    rng = np.random.default_rng(seed)
+    idx = pd.date_range("2026-11-01", periods=n, freq="1min")
+    c = 3600 * np.exp(np.cumsum(rng.normal(0, 3e-4, n)))
+    return pd.DataFrame(dict(open=c, high=c, low=c, close=c, buy=rng.uniform(1e5, 1e6, n), sell=rng.uniform(1e5, 1e6, n),
+                             big_buy=0.0, big_sell=0.0, liq_long=0.0, liq_short=0.0, b5=rng.normal(0, .2, n),
+                             b20=rng.normal(0, .2, n), b5_end=rng.normal(0, .2, n), prem=1e-4, oi=1e5), index=idx)
+
+
+def test_features_do_not_see_the_future():
+    m = tape()
+    X1, _ = S.features(m)
+    m2 = m.copy()
+    m2.iloc[2000:] *= 3                     # corrupt everything after minute 2000
+    X2, y2 = S.features(m2)
+    cut = m.index[1999]
+    pd.testing.assert_frame_equal(X1.loc[:cut], X2.loc[:cut])
+    assert y2.loc[m.index[1995]] != _.loc[m.index[1995]]     # only the label looks ahead
+
+
+def test_score_fills_outcomes_after_ten_minutes():
+    m = tape()
+    t = m.index[100]
+    log = pd.DataFrame([dict(time=str(t), close=m.close.iloc[100], p_up=0.6, side=1, conf=0.1, base_repeat=-1,
+                             base_majority=1)], columns=S.LOG_COLS)
+    log = S.score(log, m)
+    up = m.close.iloc[110] > m.close.iloc[100]
+    assert log.hit.iloc[0] == float(up) and log.hit_repeat.iloc[0] == float(not up)
+
+
+def test_no_alert_without_proof():
+    cal = pd.DataFrame([dict(half=h, conf_from=b, n=500, hit=0.62, majority=0.52) for h in ("1st", "2nd", "all")
+                        for b in S.BUCKETS])
+    log = pd.DataFrame(dict(conf=[0.12] * 150, hit=[1.0] * 90 + [0.0] * 60, hit_majority=[1.0] * 75 + [0.0] * 75))
+    assert S.proven(cal, log, 0.12)                       # 60% live vs 50% majority, proven out of sample
+    assert not S.proven(cal, log.head(50), 0.12)          # too few live forecasts
+    assert not S.proven(cal, log, 0.02)                   # lowest confidence level never alerts
+    weak = cal.assign(hit=0.53)
+    assert not S.proven(weak, log, 0.12)                  # not proven out of sample

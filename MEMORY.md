@@ -2,7 +2,7 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-11-27 22:00 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-11-29 19:00 UTC)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
   Claude's long-term context: the chat context gets compressed, this file does not.
 - Server (Oracle, Frankfurt, /opt/tkiller) runs since 2026-10-31 without gaps: tk-collect (live XAUUSDT tape, minute
@@ -16,7 +16,13 @@ Read this first in every session. Newest entries at the bottom of each section.
   Avg |10-min move| 0.081% ≈ taker round trip 0.08%: 10-minute direction trading cannot pay taker fees.
 - Owner: long XAUUSDT from 3787 with no stop (as of 11-27). Wants a self-learning model, hourly/10-min, email alerts
   only when the model is confident by its own track record, and Claude able to explain it from this repo.
-- Next: sentinel service (every minute, nightly walk-forward retrain, alerts gated by out-of-sample record).
+- Sentinel built 2026-11-29 (tk/sentinel.py, tests/test_sentinel.py): every 10 min forecast next 10 min, score vs
+  baselines "repeat last 10 min" and "majority side 24h", nightly re-fit + walk-forward (data/sentinel/calibration.csv),
+  email only when a confidence level is proven out of sample (≥58% and ≥ majority+3pp in both halves, n≥100 each)
+  AND live (≥100 forecasts). Walk-forward now: 52.7% vs majority 51.5% → silent. NOT YET ON THE SERVER: the owner's
+  tech must run `bash /opt/tkiller/deploy/add_sentinel.sh` (also asks the Brevo key, installs scikit-learn, timers).
+- Owner's intent (11-29): he decides trades; wants the model to analyse every 10 min, learn, and show a track record;
+  he enters when the record is good, aiming for 2–3% moves. Gap to explain: 10-min accuracy ≠ 2–3% move.
 
 ## Facts established
 - 2026-10-21..23: Kronos-small (price-only foundation model) has no 24h edge on BTC: 49.4% direction

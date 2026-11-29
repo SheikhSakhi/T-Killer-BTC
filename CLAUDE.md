@@ -25,6 +25,12 @@ fact per hour) and `data/hourly/errors.log`. Answer in Russian: the forecast for
 model has scored (last 24 h and all time vs the frozen copy and a coin), and what failed if anything. Do not run anything.
 If `latest.md` is older than 2 hours, the server or the hourly job stopped: say so and point to errors.log.
 
+## 10-minute sentinel ("10 минут", "наблюдатель", "sentinel", "сигнал")
+Read `data/sentinel/latest.md` (the last 10-minute forecast with the running score vs two baselines and the
+walk-forward record), the tail of `data/sentinel/log.csv` and `data/sentinel/errors.log`. Explain in Russian whether
+the model beats "repeat the last 10 minutes" and "the majority side": a hit rate is only skill when it beats those.
+If `latest.md` is older than 30 minutes, the sentinel timer stopped.
+
 ## Quick question from the owner ("что по рынку", "какое движение", "что сегодня")
 Read `LATEST.md` only and answer in Russian, briefly. Do not run anything. If `LATEST.md` is
 older than 36 hours, say the nightly job probably failed and point to the server logs.
