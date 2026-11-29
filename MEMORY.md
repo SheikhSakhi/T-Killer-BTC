@@ -2,7 +2,7 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-11-29 19:00 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-11-29 19:10 UTC)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
   Claude's long-term context: the chat context gets compressed, this file does not.
 - Server (Oracle, Frankfurt, /opt/tkiller) runs since 2026-10-31 without gaps: tk-collect (live XAUUSDT tape, minute
@@ -14,7 +14,7 @@ Read this first in every session. Newest entries at the bottom of each section.
   10-minute GBM walk-forward on 39k minutes: direction = base rate (52% = "always down" in a falling month), no gain;
   BUT it foresees big 10-min moves (top-2% scores: 2–4x the base rate of a ≥0.15% move) without knowing the side.
   Avg |10-min move| 0.081% ≈ taker round trip 0.08%: 10-minute direction trading cannot pay taker fees.
-- Owner: long XAUUSDT from 3787 with no stop (as of 11-27). Wants a self-learning model, hourly/10-min, email alerts
+- Owner: long XAUUSDT from 3787 with no stop (as of 11-29, still no stop after repeated advice). Wants a self-learning model, hourly/10-min, email alerts
   only when the model is confident by its own track record, and Claude able to explain it from this repo.
 - Sentinel built 2026-11-29 (tk/sentinel.py, tests/test_sentinel.py): every 10 min forecast next 10 min, score vs
   baselines "repeat last 10 min" and "majority side 24h", nightly re-fit + walk-forward (data/sentinel/calibration.csv),
@@ -110,3 +110,12 @@ Read this first in every session. Newest entries at the bottom of each section.
   next-10-min direction: hit 52.3%/51.7% by half = base rate (47.8% of windows were up); avg gain ≈ 0, −0.08% after
   cost. Big-move targets (≥0.15%, ≥0.30% up/down): top-2% scores have 2–4x base precision in both halves but avg
   gain in the named direction is negative → it predicts volatility, not side. Tried: +6 (direction, 4 big-move).
+
+## 2026-11-29
+- Owner rejects trend talk ("каждый дурак может сказать"): answer XAU questions with the forces from
+  data/hourly/latest.md (flow, book, big trades, liquidations, OI, crowd, premium) plus the honest score; the tk.xau
+  rule output is still relayed when he asks "анализ по золоту" (CLAUDE.md), but lead with forces when he asks "что по данным".
+- Hourly model at 442 updates: 50.7% all time, frozen copy 49.8%, learning effect +0.9 pp (95% −6.6…+8.4): unproven.
+- XAU rule open paper trade: short 3668.04 from 11-28 (stop 3741.40, TP 3521.32). Real price 3674.07 matched testnet.
+- Owner asked again how to get signals by email. Steps written to docs/NEXT_STEPS.md (Brevo signup → tech runs
+  deploy/add_sentinel.sh). Blocking item: owner/tech action, nothing left to code for email.
