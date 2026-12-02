@@ -1,8 +1,8 @@
 # T-Killer: daily dashboard
 
-_Updated 2026-12-01 22:45 UTC · mode paper_
+_Updated 2026-12-02 22:45 UTC · mode paper_
 
-## Plan for 2026-12-02
+## Plan for 2026-12-03
 
 | # | Coin | Strategy | Session | Train trades | Train avg R | t | Last 30d avg R |
 |---|---|---|---|---|---|---|---|
@@ -13,7 +13,7 @@ The bot trades the first of these whose signal fires; one trade per day.
 
 ## How the selection procedure itself has done (out of sample, 1% risk per trade)
 
-- last 90 days: 36 trades, win 44%, avg -0.20R, total -7.1R, max drawdown -11.1%
+- last 90 days: 35 trades, win 43%, avg -0.23R, total -8.1R, max drawdown -11.1%
 - last 365 days: 57 trades, win 53%, avg -0.02R, total -1.1R, max drawdown -11.1%
 
 ## Live results
