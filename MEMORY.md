@@ -126,3 +126,7 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Hourly model at 543 updates: 49.2% all time, last 24 h 42%, frozen copy 49.9%, "opposite last hour" 49.5%;
   learning effect −0.7 pp (95% −7.5…+6.0). The online logistic model has no edge after ~3 weeks of honest scoring.
 - 23:00–00:00 forecast: UP 52.6% (big trades net +6.9%, book +0.13 vs 24h move +2.1%, crowd short −1.9σ).
+- Owner asked whether the model "understood" the 22:00 hour (forecast down, +0.10% on aggressive buying). Explained:
+  one SGD step + 168h replay, L2 1.0 → tiny weight moves; flow moves price in the same minute (+0.47) but leads the
+  next minute at −0.13, so it explains, not predicts; linear model cannot learn combinations (big buys × crowd short).
+  Proposed: hourly GBM challenger (combinations, walk-forward, champion/challenger) like the sentinel.
