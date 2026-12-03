@@ -119,3 +119,10 @@ Read this first in every session. Newest entries at the bottom of each section.
 - XAU rule open paper trade: short 3668.04 from 11-28 (stop 3741.40, TP 3521.32). Real price 3674.07 matched testnet.
 - Owner asked again how to get signals by email. Steps written to docs/NEXT_STEPS.md (Brevo signup → tech runs
   deploy/add_sentinel.sh). Blocking item: owner/tech action, nothing left to code for email.
+
+## 2026-12-03
+- Server still running (hourly, daily commits). Email still failing every hour; sentinel still NOT installed
+  (data/sentinel has only .gitkeep) → owner/tech have not run deploy/add_sentinel.sh.
+- Hourly model at 543 updates: 49.2% all time, last 24 h 42%, frozen copy 49.9%, "opposite last hour" 49.5%;
+  learning effect −0.7 pp (95% −7.5…+6.0). The online logistic model has no edge after ~3 weeks of honest scoring.
+- 23:00–00:00 forecast: UP 52.6% (big trades net +6.9%, book +0.13 vs 24h move +2.1%, crowd short −1.9σ).
