@@ -130,3 +130,8 @@ Read this first in every session. Newest entries at the bottom of each section.
   one SGD step + 168h replay, L2 1.0 → tiny weight moves; flow moves price in the same minute (+0.47) but leads the
   next minute at −0.13, so it explains, not predicts; linear model cannot learn combinations (big buys × crowd short).
   Proposed: hourly GBM challenger (combinations, walk-forward, champion/challenger) like the sentinel.
+- 2026-12-04 research/xau_hour_gbm.py (GBM on per-minute tape features, label next 60 min, walk-forward, 649 scored
+  hours): 53.1%/49.5% by half vs majority 53.7%/51.1% → no skill; conf ≥60% → 50.6%. Tried +1.
+  At 01:00 it said DOWN 59.9% (OI +0.84%/h at the top of the hour range, flow mildly buy), linear model UP 50.3%.
+- Next idea to test (not yet tried): lead-lag across venues — does PAXGUSDT / XAGUSDT / spot index move first and
+  XAUUSDT follow within minutes? Needs the collector to add those streams.
