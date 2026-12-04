@@ -1,12 +1,13 @@
 # T-Killer: daily dashboard
 
-_Updated 2026-12-03 22:45 UTC · mode paper_
+_Updated 2026-12-04 22:45 UTC · mode paper_
 
-## Plan for 2026-12-04
+## Plan for 2026-12-05
 
 | # | Coin | Strategy | Session | Train trades | Train avg R | t | Last 30d avg R |
 |---|---|---|---|---|---|---|---|
-| 1 | SUIUSDT | trend-206 (trend) | europe | 31 | +0.71 | 2.2 | +0.44 |
+| 1 | SUIUSDT | trend-206 (trend) | europe | 32 | +0.78 | 2.44 | +0.24 |
+| 2 | SUIUSDT | trend-208 (trend) | europe | 31 | +0.45 | 2.1 | +0.12 |
 
 The bot trades the first of these whose signal fires; one trade per day.
 
