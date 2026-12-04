@@ -2,27 +2,26 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-11-29 19:10 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-12-04 04:00 UTC)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
-  Claude's long-term context: the chat context gets compressed, this file does not.
-- Server (Oracle, Frankfurt, /opt/tkiller) runs since 2026-10-31 without gaps: tk-collect (live XAUUSDT tape, minute
-  rows), tk-hourly (online logistic model, forecast next hour, every :01:30), tk-xau (daily 00:05), tk-daily, tk-live
-  (paper, 40 USDT coins). It pushes data/hourly/{log.csv,model.json,latest.md,errors.log,minutes/}.
-- EMAIL IS BROKEN: Oracle VM cannot reach Gmail SMTP (465 and 587 cut). Code supports Brevo (HTTPS); waiting for the
-  owner to put BREVO_API_KEY into /opt/tkiller/.env. Until then nothing reaches the owner.
-- Results so far: hourly direction model 50.3% over 394 h (coin). Tape patterns (20 tests): nothing stable.
-  10-minute GBM walk-forward on 39k minutes: direction = base rate (52% = "always down" in a falling month), no gain;
-  BUT it foresees big 10-min moves (top-2% scores: 2–4x the base rate of a ≥0.15% move) without knowing the side.
-  Avg |10-min move| 0.081% ≈ taker round trip 0.08%: 10-minute direction trading cannot pay taker fees.
-- Owner: long XAUUSDT from 3787 with no stop (as of 11-29, still no stop after repeated advice). Wants a self-learning model, hourly/10-min, email alerts
-  only when the model is confident by its own track record, and Claude able to explain it from this repo.
-- Sentinel built 2026-11-29 (tk/sentinel.py, tests/test_sentinel.py): every 10 min forecast next 10 min, score vs
-  baselines "repeat last 10 min" and "majority side 24h", nightly re-fit + walk-forward (data/sentinel/calibration.csv),
-  email only when a confidence level is proven out of sample (≥58% and ≥ majority+3pp in both halves, n≥100 each)
-  AND live (≥100 forecasts). Walk-forward now: 52.7% vs majority 51.5% → silent. NOT YET ON THE SERVER: the owner's
-  tech must run `bash /opt/tkiller/deploy/add_sentinel.sh` (also asks the Brevo key, installs scikit-learn, timers).
-- Owner's intent (11-29): he decides trades; wants the model to analyse every 10 min, learn, and show a track record;
-  he enters when the record is good, aiming for 2–3% moves. Gap to explain: 10-min accuracy ≠ 2–3% move.
+  Claude's long-term context. The owner explicitly does not trust session context: always start from this file.
+- Server (Oracle, Frankfurt, /opt/tkiller), running since 2026-10-31 without gaps. Timers: tk-collect (live XAUUSDT
+  tape → cache/minutes), tk-live every minute, tk-hourly :01:30, tk-daily 22:45, tk-xau 00:05. deploy/run.sh does git
+  pull first, so code pushed here reaches the server within a minute; since 2026-12-04 run.sh also
+  (a) pip-installs requirements-tk.txt when it changes (scikit-learn), (b) runs the 10-minute sentinel from the
+  minute timer at minutes 0,10,..,50, (c) re-trains sentinel and hourly_gbm in the nightly job.
+  → sentinel and the tree model need NO server visit; deploy/add_sentinel.sh is now only needed for the Brevo key.
+- Models: (1) champion tk/hourly.py online logistic, 24 inputs, 49.2% over 543 h (coin).
+  (2) challenger tk/hourly_gbm.py (2026-12-04): gradient-boosted trees on per-minute tape features, next 60 min,
+  section 5 of the hourly email, own log data/hourly_gbm/log.csv; walk-forward 49.7%/50.9% by half vs majority
+  54.3%/51.5% → no proven skill yet. (3) tk/sentinel.py 10-minute, 52.7% vs majority 51.5%, alerts only when proven.
+- EMAIL IS BROKEN: Oracle VM cannot reach Gmail SMTP. Code supports Brevo (HTTPS); waiting for BREVO_API_KEY in
+  /opt/tkiller/.env (docs/NEXT_STEPS.md). Until then nothing reaches the owner; everything is in the repo.
+- Searched for "what predicts" (50+ ideas, see Tried + notes): flow, big trades, book, liquidations, OI, crowd,
+  premium, absorption, combos via trees: nothing beats baselines on 1h/10min. Next untested: cross-venue lead-lag
+  (PAXGUSDT, XAGUSDT, index price) — needs collector streams.
+- Owner: long XAUUSDT from 3787 without a stop (11-29). Wants a self-learning model, signals by email, and Claude to
+  explain from the repo. Answer with forces/data, not trend.
 
 ## Facts established
 - 2026-10-21..23: Kronos-small (price-only foundation model) has no 24h edge on BTC: 49.4% direction
@@ -135,3 +134,5 @@ Read this first in every session. Newest entries at the bottom of each section.
   At 01:00 it said DOWN 59.9% (OI +0.84%/h at the top of the hour range, flow mildly buy), linear model UP 50.3%.
 - Next idea to test (not yet tried): lead-lag across venues — does PAXGUSDT / XAGUSDT / spot index move first and
   XAUUSDT follow within minutes? Needs the collector to add those streams.
+- 2026-12-04 built tk/hourly_gbm.py + tests/test_hourly_gbm.py, wired into hourly.cycle (section 5), run.sh changes
+  above. First live forecast will appear after the server's next pull (model trains on first use, ~1 min).

@@ -23,6 +23,8 @@ updated `data/xau/signals.csv` so the live record keeps accumulating.
 Read `data/hourly/latest.md` (the last hourly email, word for word), the tail of `data/hourly/log.csv` (forecast vs
 fact per hour) and `data/hourly/errors.log`. Answer in Russian: the forecast for the next hour, what drove it, how the
 model has scored (last 24 h and all time vs the frozen copy and a coin), and what failed if anything. Do not run anything.
+Section 5 of that email is the tree-model challenger (`tk/hourly_gbm.py`, its record in `data/hourly_gbm/log.csv`,
+`calibration.csv`): say which of the two models has the better record on the same hours.
 If `latest.md` is older than 2 hours, the server or the hourly job stopped: say so and point to errors.log.
 
 ## 10-minute sentinel ("10 минут", "наблюдатель", "sentinel", "сигнал")

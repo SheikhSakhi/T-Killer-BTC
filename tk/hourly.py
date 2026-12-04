@@ -502,7 +502,13 @@ def cycle(R, m, log, t_last, email=True):
     log = pd.concat([log, pd.DataFrame([dict(hour=str(t_next), p_up=round(p, 4), p_frozen=round(pf, 4), base_up=base_up,
                                              close_from=np.nan, close_to=np.nan, move=np.nan, hit=np.nan,
                                              hit_frozen=np.nan, hit_base=np.nan)])], ignore_index=True)
-    if email:
+    if email:                                    # live run: the tree-model challenger adds its section
+        try:
+            from tk import hourly_gbm
+            section, _ = hourly_gbm.step(t_next, champion=log)
+            body += "\n\n" + section
+        except Exception as e:
+            note_error(f"hourly_gbm failed: {e!r}")
         from tk import notify
         try:
             if not notify.email(subj, body):

@@ -198,6 +198,8 @@ def summary(log, cal, row, alert):
 def step(src=None, now=None, email=True):
     m = minutes(src, days=3)
     X, _ = features(m)
+    if not os.path.exists(MODEL):                # first run on a new server: train once
+        train(src)
     with open(MODEL, "rb") as f:
         bundle = pickle.load(f)
     x = X[bundle["columns"]].iloc[[-1]]
