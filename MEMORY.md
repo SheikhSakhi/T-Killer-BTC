@@ -2,7 +2,7 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-12-04 04:00 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-12-04 05:15 UTC)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
   Claude's long-term context. The owner explicitly does not trust session context: always start from this file.
 - Server (Oracle, Frankfurt, /opt/tkiller), running since 2026-10-31 without gaps. Timers: tk-collect (live XAUUSDT
@@ -11,6 +11,8 @@ Read this first in every session. Newest entries at the bottom of each section.
   (a) pip-installs requirements-tk.txt when it changes (scikit-learn), (b) runs the 10-minute sentinel from the
   minute timer at minutes 0,10,..,50, (c) re-trains sentinel and hourly_gbm in the nightly job.
   → sentinel and the tree model need NO server visit; deploy/add_sentinel.sh is now only needed for the Brevo key.
+  VERIFIED 05:12 UTC: sentinel writes every 10 min (from 04:20), hourly email has section 5, data/hourly_gbm/log.csv
+  started 05:00, no errors in sentinel/hourly_gbm errors.log. Only email still fails.
 - Models: (1) champion tk/hourly.py online logistic, 24 inputs, 49.2% over 543 h (coin).
   (2) challenger tk/hourly_gbm.py (2026-12-04): gradient-boosted trees on per-minute tape features, next 60 min,
   section 5 of the hourly email, own log data/hourly_gbm/log.csv; walk-forward 49.7%/50.9% by half vs majority
@@ -136,3 +138,5 @@ Read this first in every session. Newest entries at the bottom of each section.
   XAUUSDT follow within minutes? Needs the collector to add those streams.
 - 2026-12-04 built tk/hourly_gbm.py + tests/test_hourly_gbm.py, wired into hourly.cycle (section 5), run.sh changes
   above. First live forecast will appear after the server's next pull (model trains on first use, ~1 min).
+- 2026-12-04 05:12 deploy verified on the server (no visit needed). First live: hourly linear DOWN 54.8%, trees UP 53.6%
+  for 05:00–06:00 (long liquidations in the last 15 min at the 99th percentile; price 3,745 → 3,680 overnight).
