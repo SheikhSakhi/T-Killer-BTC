@@ -1,6 +1,6 @@
 {
- "day": "2026-12-07",
- "made_at": "2026-12-06 22:45:50.156408+00:00",
+ "day": "2026-12-08",
+ "made_at": "2026-12-07 22:45:48.924711+00:00",
  "select": {
   "train": 90,
   "gap_val": 30,
@@ -24,8 +24,8 @@
    "n_train": 34,
    "mean_train": 0.388,
    "t_train": 2.64,
-   "n_val": 11,
-   "mean_val": 0.187
+   "n_val": 12,
+   "mean_val": 0.245
   },
   {
    "variant": "trend-206",
@@ -41,8 +41,8 @@
    "n_train": 34,
    "mean_train": 0.671,
    "t_train": 2.15,
-   "n_val": 11,
-   "mean_val": 0.455
+   "n_val": 12,
+   "mean_val": 0.325
   }
  ],
  "tested": 1812
