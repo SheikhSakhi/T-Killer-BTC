@@ -1,0 +1,49 @@
+{
+ "day": "2026-12-09",
+ "made_at": "2026-12-08 22:45:41.700194+00:00",
+ "select": {
+  "train": 90,
+  "gap_val": 30,
+  "t_req": 2.0,
+  "min_train": 15,
+  "min_val": 5,
+  "min_coins": 3
+ },
+ "candidates": [
+  {
+   "variant": "trend-204",
+   "sym": "SUIUSDT",
+   "params": {
+    "family": "trend",
+    "session": "europe",
+    "ret_min": 0.03,
+    "atr_k": 1.0,
+    "tp_r": 1.0,
+    "id": "trend-204"
+   },
+   "n_train": 34,
+   "mean_train": 0.388,
+   "t_train": 2.64,
+   "n_val": 12,
+   "mean_val": 0.245
+  },
+  {
+   "variant": "trend-206",
+   "sym": "SUIUSDT",
+   "params": {
+    "family": "trend",
+    "session": "europe",
+    "ret_min": 0.03,
+    "atr_k": 1.0,
+    "tp_r": 3.0,
+    "id": "trend-206"
+   },
+   "n_train": 34,
+   "mean_train": 0.671,
+   "t_train": 2.15,
+   "n_val": 12,
+   "mean_val": 0.325
+  }
+ ],
+ "tested": 1812
+}
