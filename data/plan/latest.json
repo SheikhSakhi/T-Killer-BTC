@@ -1,6 +1,6 @@
 {
- "day": "2026-12-09",
- "made_at": "2026-12-08 22:45:41.700194+00:00",
+ "day": "2026-12-10",
+ "made_at": "2026-12-09 22:45:52.394934+00:00",
  "select": {
   "train": 90,
   "gap_val": 30,
@@ -21,11 +21,11 @@
     "tp_r": 1.0,
     "id": "trend-204"
    },
-   "n_train": 34,
-   "mean_train": 0.388,
-   "t_train": 2.64,
-   "n_val": 12,
-   "mean_val": 0.245
+   "n_train": 35,
+   "mean_train": 0.403,
+   "t_train": 2.8,
+   "n_val": 11,
+   "mean_val": 0.184
   },
   {
    "variant": "trend-206",
@@ -38,11 +38,11 @@
     "tp_r": 3.0,
     "id": "trend-206"
    },
-   "n_train": 34,
-   "mean_train": 0.671,
-   "t_train": 2.15,
-   "n_val": 12,
-   "mean_val": 0.325
+   "n_train": 35,
+   "mean_train": 0.62,
+   "t_train": 2.02,
+   "n_val": 11,
+   "mean_val": 0.453
   }
  ],
  "tested": 1812
