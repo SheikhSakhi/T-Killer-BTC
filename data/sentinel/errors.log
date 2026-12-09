@@ -2525,3 +2525,22 @@ IndexError: single positional indexer is out-of-bounds
     raise IndexError("single positional indexer is out-of-bounds")
 IndexError: single positional indexer is out-of-bounds
 
+2026-12-09 22:20 Traceback (most recent call last):
+  File "/opt/tkiller/tk/sentinel.py", line 237, in main
+    _, text = step()
+              ^^^^^^
+  File "/opt/tkiller/tk/sentinel.py", line 209, in step
+    log = score(log, m)
+          ^^^^^^^^^^^^^
+  File "/opt/tkiller/tk/sentinel.py", line 162, in score
+    after = c[:t].iloc[-1]
+            ~~~~~~~~~~^^^^
+  File "/opt/tkiller/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 1342, in __getitem__
+    return self._getitem_axis(maybe_callable, axis=axis)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/tkiller/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 2432, in _getitem_axis
+    self._validate_integer(key, axis)
+  File "/opt/tkiller/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 2365, in _validate_integer
+    raise IndexError("single positional indexer is out-of-bounds")
+IndexError: single positional indexer is out-of-bounds
+
