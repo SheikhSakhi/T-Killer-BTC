@@ -43,3 +43,18 @@ def test_no_alert_without_proof():
     assert not S.proven(cal, log, 0.02)                   # lowest confidence level never alerts
     weak = cal.assign(hit=0.53)
     assert not S.proven(weak, log, 0.12)                  # not proven out of sample
+
+
+def test_zero_move_row_older_than_tape_does_not_crash():
+    """Server bug 2026-12-09: a flat 10-minute window kept hit=NaN, fell out of the 3-day tape and crashed every run."""
+    idx = pd.date_range("2026-12-09 00:00", periods=30, freq="1min")
+    m = pd.DataFrame({"close": np.linspace(100, 101, 30)}, index=idx)
+    log = pd.DataFrame([dict(time="2026-12-06 04:59:00", close=100.0, p_up=0.6, side=1, conf=0.1, base_repeat=1,
+                             base_majority=1, close_after=100.0, move=0.0, hit=np.nan, hit_repeat=np.nan,
+                             hit_majority=np.nan),
+                        dict(time="2026-12-09 00:05:00", close=100.0, p_up=0.6, side=1, conf=0.1, base_repeat=1,
+                             base_majority=1, close_after=np.nan, move=np.nan, hit=np.nan, hit_repeat=np.nan,
+                             hit_majority=np.nan)])
+    out = S.score(log, m)
+    assert np.isnan(out.at[0, "hit"]) and out.at[0, "move"] == 0.0
+    assert out.at[1, "hit"] == 1.0

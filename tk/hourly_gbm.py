@@ -111,9 +111,9 @@ def name(col):
 
 
 def score(log, c):
-    for i in log.index[log["hit"].isna()]:
+    for i in log.index[log["hit"].isna() & log["move"].isna()]:   # a zero move stays hit=NaN but is done
         t = pd.Timestamp(log.at[i, "hour"]) + pd.Timedelta(minutes=H)
-        if t > c.index[-1]:
+        if t > c.index[-1] or t < c.index[0]:                      # not yet, or older than the loaded tape
             continue
         after = c[:t].iloc[-1]
         move = after / log.at[i, "close"] - 1
