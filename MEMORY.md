@@ -9,7 +9,8 @@ Read this first in every session. Newest entries at the bottom of each section.
   cache/minutes), tk-live every minute (+ sentinel at minutes 0,10,..,50), tk-hourly :01:30, tk-daily 22:45 (+ nightly
   retrain of sentinel and hourly_gbm), tk-xau 00:05. run.sh git-pulls first: pushed code reaches the server in a minute.
 - SENTINEL WAS DEAD 2026-12-09 00:10 → 12-11 22:10 (IndexError every run: flat windows stayed unscored and fell out of
-  the 3-day tape). Fixed in 67137e3 with a test; same latent bug fixed in hourly_gbm. Check errors.log after a pull.
+  the 3-day tape). Fixed in 67137e3 with a test; same latent bug fixed in hourly_gbm. VERIFIED 22:20 UTC: server forecast written
+  (UP 56% from 3,732.20), no new traceback.
 - Models (live record as of 12-11): (1) champion tk/hourly.py online logistic, 24 inputs: 49.0% over 734 h, worse when
   confident (≥55%: 45.6% of 158, not significant). (2) tk/hourly_gbm.py trees: 49.7% over 185 h vs linear 48.6% on the
   same hours. (3) tk/sentinel.py 10-min: 52% of 690 vs majority 47%, repeat 49% (before the crash; ~1σ, unproven).
@@ -152,3 +153,4 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Weight study (walk-forward, weekly refit, 8355 h): frozen 52.9%/51.0% (1st half in-sample), live 51.5%/50.0%,
   l2 0.01/0.1/1/10 49.7–50.4%/49.4–49.9%, flip 48.6%/50.0%, stable-sign subset 50.0%/50.0%, majority 50.0%/49.1%.
   No setting beats the others outside noise → weights unchanged.
+- 22:28 verified on the server: sentinel 22:19 forecast logged, stuck 12-08 23:59 row scored, errors.log clean.
