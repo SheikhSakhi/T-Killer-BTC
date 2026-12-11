@@ -2,26 +2,26 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-12-04 05:15 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-12-11 22:20 UTC)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
   Claude's long-term context. The owner explicitly does not trust session context: always start from this file.
-- Server (Oracle, Frankfurt, /opt/tkiller), running since 2026-10-31 without gaps. Timers: tk-collect (live XAUUSDT
-  tape → cache/minutes), tk-live every minute, tk-hourly :01:30, tk-daily 22:45, tk-xau 00:05. deploy/run.sh does git
-  pull first, so code pushed here reaches the server within a minute; since 2026-12-04 run.sh also
-  (a) pip-installs requirements-tk.txt when it changes (scikit-learn), (b) runs the 10-minute sentinel from the
-  minute timer at minutes 0,10,..,50, (c) re-trains sentinel and hourly_gbm in the nightly job.
-  → sentinel and the tree model need NO server visit; deploy/add_sentinel.sh is now only needed for the Brevo key.
-  VERIFIED 05:12 UTC: sentinel writes every 10 min (from 04:20), hourly email has section 5, data/hourly_gbm/log.csv
-  started 05:00, no errors in sentinel/hourly_gbm errors.log. Only email still fails.
-- Models: (1) champion tk/hourly.py online logistic, 24 inputs, 49.2% over 543 h (coin).
-  (2) challenger tk/hourly_gbm.py (2026-12-04): gradient-boosted trees on per-minute tape features, next 60 min,
-  section 5 of the hourly email, own log data/hourly_gbm/log.csv; walk-forward 49.7%/50.9% by half vs majority
-  54.3%/51.5% → no proven skill yet. (3) tk/sentinel.py 10-minute, 52.7% vs majority 51.5%, alerts only when proven.
+- Server (Oracle, Frankfurt, /opt/tkiller), running since 2026-10-31. Timers: tk-collect (live XAUUSDT tape →
+  cache/minutes), tk-live every minute (+ sentinel at minutes 0,10,..,50), tk-hourly :01:30, tk-daily 22:45 (+ nightly
+  retrain of sentinel and hourly_gbm), tk-xau 00:05. run.sh git-pulls first: pushed code reaches the server in a minute.
+- SENTINEL WAS DEAD 2026-12-09 00:10 → 12-11 22:10 (IndexError every run: flat windows stayed unscored and fell out of
+  the 3-day tape). Fixed in 67137e3 with a test; same latent bug fixed in hourly_gbm. Check errors.log after a pull.
+- Models (live record as of 12-11): (1) champion tk/hourly.py online logistic, 24 inputs: 49.0% over 734 h, worse when
+  confident (≥55%: 45.6% of 158, not significant). (2) tk/hourly_gbm.py trees: 49.7% over 185 h vs linear 48.6% on the
+  same hours. (3) tk/sentinel.py 10-min: 52% of 690 vs majority 47%, repeat 49% (before the crash; ~1σ, unproven).
+- WEIGHTS STUDY 12-11 (research/xau_hour_weights.py, results/xau_hour_weights.csv): owner asked to edit the linear
+  model's weights. Walk-forward over a year, 6 alternative weight settings: none beats 50% in the 2nd half (all
+  49.4–50.0%, SE 0.85 pp). Decision: no weight edit; weights are not the problem, the 16 hourly inputs carry no
+  next-hour information. Don't redo this unless new inputs are added.
 - EMAIL IS BROKEN: Oracle VM cannot reach Gmail SMTP. Code supports Brevo (HTTPS); waiting for BREVO_API_KEY in
   /opt/tkiller/.env (docs/NEXT_STEPS.md). Until then nothing reaches the owner; everything is in the repo.
-- Searched for "what predicts" (50+ ideas, see Tried + notes): flow, big trades, book, liquidations, OI, crowd,
-  premium, absorption, combos via trees: nothing beats baselines on 1h/10min. Next untested: cross-venue lead-lag
-  (PAXGUSDT, XAGUSDT, index price) — needs collector streams.
+- Searched for "what predicts" (60+ ideas, see Tried + notes): nothing beats baselines on 1h/10min. Next untested:
+  cross-venue lead-lag (PAXGUSDT, XAGUSDT, index price) — needs collector streams; and a triple-barrier model on the
+  owner's real target (+2% before −1% in 1–3 days).
 - Owner: long XAUUSDT from 3787 without a stop (11-29). Wants a self-learning model, signals by email, and Claude to
   explain from the repo. Answer with forces/data, not trend.
 
@@ -56,6 +56,7 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Liquidation data (needs a websocket collector on the server).
 - Session-specific behaviour around funding settlements (08:00/16:00 UTC).
 - Better null: compare avg R per trade, not total R, since candidate counts differ.
+| 2026-12-11 | Hourly linear weights: L2 0.01/0.1/1/10 refit, sign flip, stable-sign subset (walk-forward) | none beats 50% in 2nd half; no change |
 | 2026-10-26 | 10x "safe coin returns to entry within a week" (owner's idea) | rejected: 11–49% of entries liquidated in 7 days, walk-forward −18.4 margins; see results/lev10.md |
 | 2026-10-26 | Owner's corridor idea: band ≤9% for 10x; long from bottom third of corridors aged ≥14d, TP at top | promising, not proven: +9–11% of margin per trade in both halves, 8–12% liquidations, n=53, t≈1; shorts lose. results/corridor.md |
 | 2026-10-27 | Gold (XAUUSDT 10 mo, PAXGUSDT 19 mo): corridor rule fails (TP at corridor top hit 1 in 21); direction rules: trend (price vs 20-day SMA) is the only one positive in both halves; best non-overlapping: SL 2% / TP 4% / ≤7d, +0.09..0.10R, win 42%, t<1. Mean reversion and momentum lose. | weak, unproven |
@@ -140,3 +141,14 @@ Read this first in every session. Newest entries at the bottom of each section.
   above. First live forecast will appear after the server's next pull (model trains on first use, ~1 min).
 - 2026-12-04 05:12 deploy verified on the server (no visit needed). First live: hourly linear DOWN 54.8%, trees UP 53.6%
   for 05:00–06:00 (long liquidations in the last 15 min at the 99th percentile; price 3,745 → 3,680 overnight).
+
+## 2026-12-11
+- Owner: "подтяни данные с сервера, проверь обучение, изучи веса, отредактируй веса модели".
+- Found sentinel crashing every 10 min since 12-09 00:10 (421 tracebacks): score() re-scored zero-move rows forever;
+  once older than the 3-day tape, c[:t] was empty. Fix + tests/test_sentinel.py regression (fails on old code).
+- Linear weights after 734 updates: all archive weights negative, biggest ret1 −0.056, vol24 −0.049, ret4 −0.044,
+  top_ls_z −0.032 (mean reversion + contrarian crowd); live: lf_big −0.026, lf_book5_chg +0.023, lf_spread +0.021.
+  L2 1.0 keeps |w| < 0.06 → p stays 0.44–0.56.
+- Weight study (walk-forward, weekly refit, 8355 h): frozen 52.9%/51.0% (1st half in-sample), live 51.5%/50.0%,
+  l2 0.01/0.1/1/10 49.7–50.4%/49.4–49.9%, flip 48.6%/50.0%, stable-sign subset 50.0%/50.0%, majority 50.0%/49.1%.
+  No setting beats the others outside noise → weights unchanged.
