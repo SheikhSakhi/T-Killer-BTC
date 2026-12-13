@@ -58,3 +58,24 @@ def test_zero_move_row_older_than_tape_does_not_crash():
     out = S.score(log, m)
     assert np.isnan(out.at[0, "hit"]) and out.at[0, "move"] == 0.0
     assert out.at[1, "hit"] == 1.0
+
+
+def test_gap_features_use_only_the_past_and_point_back_to_the_index():
+    idx = pd.date_range("2026-12-01", periods=300, freq="1min")
+    index = pd.Series(100.0, index=idx)
+    close = pd.Series(100.1, index=idx)            # steady premium: no fresh gap
+    close.iloc[200] = 99.9                          # XAU dips below where the index says it should be
+    g = S.gap_features(index, close)
+    assert abs(g["gap"].iloc[150]) < 1e-9
+    assert g["gap"].iloc[200] > 0.001               # positive gap = XAU expected to come back up
+    changed = close.copy()
+    changed.iloc[250:] = 120.0                      # the future must not change earlier rows
+    assert np.allclose(S.gap_features(index, changed)["gap"].iloc[:250], g["gap"].iloc[:250], equal_nan=True)
+
+
+def test_features_with_index_add_gap_columns_and_without_keep_old_set():
+    m = tape()
+    X0, _ = S.features(m)
+    X1, _ = S.features(m, pd.Series(m["close"].values * 0.999, index=m.index))
+    assert not set(S.GAP_COLS) & set(X0.columns)
+    assert set(S.GAP_COLS) <= set(X1.columns) and list(X1.columns[:len(X0.columns)]) == list(X0.columns)

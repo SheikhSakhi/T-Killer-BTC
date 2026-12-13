@@ -26,6 +26,8 @@ DIR = os.path.join(ROOT, "data", "sentinel")
 LOG = os.path.join(DIR, "log.csv")
 CAL = os.path.join(DIR, "calibration.csv")
 MODEL = os.path.join(ROOT, "cache", "sentinel_model.pkl")
+INDEX = os.path.join(ROOT, "cache", "xau_index_1m.parquet")
+GAP_COLS = ["gap", "gap_chg5", "gap_avg5"]
 H = 10                       # minutes ahead
 BUCKETS = [0.0, 0.05, 0.10, 0.15]   # confidence |p - 0.5| from
 ALERT_HIT, ALERT_N_OOS, ALERT_N_LIVE = 0.58, 200, 100
@@ -47,8 +49,83 @@ def minutes(src=None, days=None):
                  prem=("premium", "last"), oi=("oi", "last"))
 
 
-def features(m):
-    """One row per minute, built from that minute and earlier ones only. y = next-10-minute return (NaN at the end)."""
+def _index_archive(day):
+    import io
+    import zipfile
+    import requests
+    url = f"https://data.binance.vision/data/futures/um/daily/indexPriceKlines/XAUUSDT/1m/XAUUSDT-1m-{day.date()}.zip"
+    r = requests.get(url, timeout=60)
+    if r.status_code != 200:
+        return None
+    z = zipfile.ZipFile(io.BytesIO(r.content))
+    raw = z.open(z.namelist()[0]).read()
+    first = raw[:50].decode(errors="ignore").split(",")[0]
+    d = pd.read_csv(io.BytesIO(raw), header=0 if any(ch.isalpha() for ch in first) else None, usecols=[0, 4])
+    return pd.Series(d.iloc[:, 1].astype(float).values, index=pd.to_datetime(d.iloc[:, 0].astype("int64"), unit="ms"))
+
+
+def _index_rest(start):
+    import requests
+    out = []
+    t = int(pd.Timestamp(start).value // 10 ** 6)
+    for _ in range(60):                                 # 60 x 1500 minutes = 62 days at most per call
+        r = requests.get("https://fapi.binance.com/fapi/v1/indexPriceKlines",
+                         params=dict(pair="XAUUSDT", interval="1m", startTime=t, limit=1500), timeout=20)
+        r.raise_for_status()
+        k = r.json()
+        if not k:
+            break
+        out += [(x[0], float(x[4])) for x in k]
+        if len(k) < 1500:
+            break
+        t = k[-1][0] + 60_000
+    if not out:
+        return pd.Series(dtype=float)
+    return pd.Series([v for _, v in out], index=pd.to_datetime([a for a, _ in out], unit="ms"))
+
+
+def index_prices(start, end=None):
+    """XAUUSDT index price (spot gold composite) per minute: local cache, then Binance REST for recent minutes,
+    the public archive for older days. Any failure just leaves minutes missing (gap features become NaN)."""
+    start = pd.Timestamp(start).floor("1min")
+    end = pd.Timestamp(end) if end is not None else pd.Timestamp.now("UTC").tz_localize(None)
+    s = pd.read_parquet(INDEX)["index"] if os.path.exists(INDEX) else pd.Series(dtype=float)
+    parts = [s]
+    try:
+        if s.empty or s.index[0] > start + pd.Timedelta(minutes=5):
+            stop = s.index[0] if len(s) else end
+            for d in pd.date_range(start.normalize(), stop.normalize()):
+                if d < end.normalize() - pd.Timedelta(days=2):
+                    a = _index_archive(d)
+                    if a is not None:
+                        parts.append(a)
+        known = pd.concat(parts)
+        last = known.index.max() if len(known) else start
+        if pd.isna(last) or last < end - pd.Timedelta(minutes=2):
+            parts.append(_index_rest(max(start, last if not pd.isna(last) else start)))
+    except Exception as e:
+        print("index price fetch failed:", repr(e), file=sys.stderr)
+    s = pd.concat(parts)
+    s = s[~s.index.duplicated(keep="last")].sort_index()
+    if len(s):
+        os.makedirs(os.path.dirname(INDEX), exist_ok=True)
+        s.rename("index").to_frame().to_parquet(INDEX)
+    return s[(s.index >= start) & (s.index <= end)]
+
+
+def gap_features(index, close):
+    """How far XAUUSDT's last price has drifted from the index price, with the usual level difference (premium)
+    removed by a 60-minute median. research/xau_leadlag.py: XAUUSDT closes this gap (IC about +0.02, both halves);
+    research/xau_10min_gap.py: adding it improved the 10-minute walk-forward in both halves."""
+    lp, li = np.log(close), np.log(index)
+    ratio = (lp - li).rolling(60, min_periods=30).median().shift(1)
+    gap = li + ratio - lp
+    return pd.DataFrame({"gap": gap, "gap_chg5": gap.diff(5), "gap_avg5": gap.rolling(5).mean()})
+
+
+def features(m, index=None):
+    """One row per minute, built from that minute and earlier ones only. y = next-10-minute return (NaN at the end).
+    index: XAUUSDT index price per minute; when given, the three gap features are added (NaN where missing)."""
     m = m.asfreq("1min")
     vol = (m["buy"] + m["sell"]).fillna(0)
     flow = (m["buy"] - m["sell"]).fillna(0)
@@ -76,6 +153,8 @@ def features(m):
     X["pos_60"] = (c - c.rolling(60).min()) / (c.rolling(60).max() - c.rolling(60).min())
     X["hour"] = m.index.hour
     X["minute"] = m.index.minute
+    if index is not None:
+        X = X.join(gap_features(index.reindex(m.index).ffill(limit=2), c))
     X = X.replace([np.inf, -np.inf], np.nan)
     y = c.shift(-H) / c - 1
     keep = m["close"].notna()
@@ -121,7 +200,7 @@ def calibration(p, y):
 
 def train(src=None):
     m = minutes(src)
-    X, y = features(m)
+    X, y = features(m, index_prices(m.index[0]) if src is None else None)
     p, yy = walk_forward(X, y)
     cal = calibration(p, yy)
     ok = y.notna()
@@ -197,11 +276,18 @@ def summary(log, cal, row, alert):
 
 def step(src=None, now=None, email=True):
     m = minutes(src, days=3)
-    X, _ = features(m)
+    X, _ = features(m, index_prices(m.index[0]) if src is None else None)
     if not os.path.exists(MODEL):                # first run on a new server: train once
         train(src)
     with open(MODEL, "rb") as f:
         bundle = pickle.load(f)
+    if src is None and not set(GAP_COLS) <= set(bundle["columns"]):   # model older than the gap features
+        train(src)
+        with open(MODEL, "rb") as f:
+            bundle = pickle.load(f)
+    for col in bundle["columns"]:
+        if col not in X:
+            X[col] = np.nan
     x = X[bundle["columns"]].iloc[[-1]]
     t = X.index[-1]
     p = float(bundle["model"].predict_proba(x)[0, 1])

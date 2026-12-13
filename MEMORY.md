@@ -2,7 +2,7 @@
 
 Read this first in every session. Newest entries at the bottom of each section.
 
-## STATUS (rewrite this block whenever the picture changes; last: 2026-12-11 22:20 UTC)
+## STATUS (rewrite this block whenever the picture changes; last: 2026-12-13)
 - Repo: github.com/SheikhSakhi/T-Killer-BTC (local clone /home/user/t-killer-btc in Claude sessions). This file is
   Claude's long-term context. The owner explicitly does not trust session context: always start from this file.
 - Server (Oracle, Frankfurt, /opt/tkiller), running since 2026-10-31. Timers: tk-collect (live XAUUSDT tape →
@@ -20,9 +20,14 @@ Read this first in every session. Newest entries at the bottom of each section.
   next-hour information. Don't redo this unless new inputs are added.
 - EMAIL IS BROKEN: Oracle VM cannot reach Gmail SMTP. Code supports Brevo (HTTPS); waiting for BREVO_API_KEY in
   /opt/tkiller/.env (docs/NEXT_STEPS.md). Until then nothing reaches the owner; everything is in the repo.
-- Searched for "what predicts" (60+ ideas, see Tried + notes): nothing beats baselines on 1h/10min. Next untested:
-  cross-venue lead-lag (PAXGUSDT, XAGUSDT, index price) — needs collector streams; and a triple-barrier model on the
-  owner's real target (+2% before −1% in 1–3 days).
+- LEAD-LAG DONE 12-13 (research/xau_leadlag.py on 1-min archive, 486k minutes, 2026-01..12): PAXG and XAG do NOT lead
+  XAUUSDT (lagged corr ≈ 0). The only stable finding so far: XAUUSDT closes its gap to the gold INDEX price
+  (IC +0.023/+0.024 at 1–10 min, ~11σ; still +0.012–0.016 when entering 1–2 min late, so not just bid/ask bounce).
+  Too small to trade alone (top-1% gap episodes: +0.03% in 10 min vs 0.08% cost). Added to the sentinel as 3 features
+  (gap, gap_chg5, gap_avg5): walk-forward 52.8→53.9% / 52.2→52.6%, ≥60%-conf 53.0→53.6% / 52.0→54.6%, logloss better in
+  both halves (research/xau_10min_gap.py). Index prices: Binance REST indexPriceKlines + archive, cache/xau_index_1m.parquet.
+  The collector was NOT changed (no restart needed). Next untested: triple-barrier model on the owner's real target
+  (+2% before −1% in 1–3 days).
 - Owner: long XAUUSDT from 3787 without a stop (11-29). Wants a self-learning model, signals by email, and Claude to
   explain from the repo. Answer with forces/data, not trend.
 
@@ -57,6 +62,7 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Liquidation data (needs a websocket collector on the server).
 - Session-specific behaviour around funding settlements (08:00/16:00 UTC).
 - Better null: compare avg R per trade, not total R, since candidate counts differ.
+| 2026-12-13 | Cross-venue lead-lag: PAXG, XAG, index → XAUUSDT, lag corr / gap IC / top-1% trade (+34 tests) | PAXG/XAG no lead; index gap stable but tiny; adopted as sentinel feature (both halves better) |
 | 2026-12-11 | Hourly linear weights: L2 0.01/0.1/1/10 refit, sign flip, stable-sign subset (walk-forward) | none beats 50% in 2nd half; no change |
 | 2026-10-26 | 10x "safe coin returns to entry within a week" (owner's idea) | rejected: 11–49% of entries liquidated in 7 days, walk-forward −18.4 margins; see results/lev10.md |
 | 2026-10-26 | Owner's corridor idea: band ≤9% for 10x; long from bottom third of corridors aged ≥14d, TP at top | promising, not proven: +9–11% of margin per trade in both halves, 8–12% liquidations, n=53, t≈1; shorts lose. results/corridor.md |
@@ -154,3 +160,11 @@ Read this first in every session. Newest entries at the bottom of each section.
   l2 0.01/0.1/1/10 49.7–50.4%/49.4–49.9%, flip 48.6%/50.0%, stable-sign subset 50.0%/50.0%, majority 50.0%/49.1%.
   No setting beats the others outside noise → weights unchanged.
 - 22:28 verified on the server: sentinel 22:19 forecast logged, stuck 12-08 23:59 row scored, errors.log clean.
+
+## 2026-12-13
+- Owner: "Делай" (lead-lag test). Ran it on the archive instead of waiting weeks for collector streams.
+  PAXG/XAG: no lead at 1 min (lag 1–3 corr |r| ≤ 0.015, unstable). Index gap: stable mean reversion, tiny.
+  Episode check (threshold from 1st half, events ≥60 min apart): extreme gaps not tradable (1st half negative).
+- Adopted the gap into tk/sentinel.py (features(m, index)); step() retrains once if the model lacks gap columns.
+  hourly_gbm unchanged (calls features without index). Tests: 34 pass.
+  Tried: +9 (A lag corr 3 src) +12 (B gap IC) +9 (C top-1%) +3 (skip-1/2 and episode checks) +1 (sentinel+gap) = +34.
