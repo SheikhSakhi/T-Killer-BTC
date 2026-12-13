@@ -26,7 +26,8 @@ Read this first in every session. Newest entries at the bottom of each section.
   Too small to trade alone (top-1% gap episodes: +0.03% in 10 min vs 0.08% cost). Added to the sentinel as 3 features
   (gap, gap_chg5, gap_avg5): walk-forward 52.8→53.9% / 52.2→52.6%, ≥60%-conf 53.0→53.6% / 52.0→54.6%, logloss better in
   both halves (research/xau_10min_gap.py). Index prices: Binance REST indexPriceKlines + archive, cache/xau_index_1m.parquet.
-  The collector was NOT changed (no restart needed). Next untested: triple-barrier model on the owner's real target
+  The collector was NOT changed (no restart needed). VERIFIED 21:05 12-13: server retrained at 20:51 with gap
+  features (server walk-forward 53.9% 1st half, matches local), forecasts at 20:49/20:59, no errors, minute job not blocked. Next untested: triple-barrier model on the owner's real target
   (+2% before −1% in 1–3 days).
 - Owner: long XAUUSDT from 3787 without a stop (11-29). Wants a self-learning model, signals by email, and Claude to
   explain from the repo. Answer with forces/data, not trend.
@@ -168,3 +169,4 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Adopted the gap into tk/sentinel.py (features(m, index)); step() retrains once if the model lacks gap columns.
   hourly_gbm unchanged (calls features without index). Tests: 34 pass.
   Tried: +9 (A lag corr 3 src) +12 (B gap IC) +9 (C top-1%) +3 (skip-1/2 and episode checks) +1 (sentinel+gap) = +34.
+- 21:05 verified on the server: calibration.csv rewritten 20:51 with the gap model, 20:59 forecast DOWN 58%, errors.log clean.
