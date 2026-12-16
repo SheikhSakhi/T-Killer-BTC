@@ -1,14 +1,14 @@
 # T-Killer: daily dashboard
 
-_Updated 2026-12-15 22:45 UTC · mode paper_
+_Updated 2026-12-16 22:45 UTC · mode paper_
 
-## Plan for 2026-12-16
+## Plan for 2026-12-17
 
 No variant passed the guards. **No trade tomorrow.** Sitting out is a position.
 
 ## How the selection procedure itself has done (out of sample, 1% risk per trade)
 
-- last 90 days: 34 trades, win 41%, avg -0.13R, total -4.5R, max drawdown -11.1%
+- last 90 days: 33 trades, win 39%, avg -0.17R, total -5.5R, max drawdown -11.1%
 - last 365 days: 63 trades, win 52%, avg +0.02R, total +1.3R, max drawdown -11.1%
 
 ## Live results
