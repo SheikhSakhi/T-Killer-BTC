@@ -170,3 +170,10 @@ Read this first in every session. Newest entries at the bottom of each section.
   hourly_gbm unchanged (calls features without index). Tests: 34 pass.
   Tried: +9 (A lag corr 3 src) +12 (B gap IC) +9 (C top-1%) +3 (skip-1/2 and episode checks) +1 (sentinel+gap) = +34.
 - 21:05 verified on the server: calibration.csv rewritten 20:51 with the gap model, 20:59 forecast DOWN 58%, errors.log clean.
+
+## 2026-12-17
+- 01:30 status check for the owner: server alive (commits every 10 min), no crashes in sentinel/hourly_gbm/hourly; only
+  email fails (74 times 12-14..17, no Brevo key). Price 3,663–3,672 (12-13: 3,734).
+- Live scores: linear 49.7% of 857 h (frozen 50.1%); trees 49% of 306 h (linear 51% same hours); sentinel since the gap
+  features (12-13 20:49): 53.2% of 457 vs majority 52.7%, repeat 48.8% → no edge over majority live yet;
+  ≥55% conf 51.9% of 135 vs majority 54.1%. Last 6 h 36% of 36. Daily: no trade 12-17 (no variant passed guards).
