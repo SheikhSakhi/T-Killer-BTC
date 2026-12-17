@@ -177,3 +177,14 @@ Read this first in every session. Newest entries at the bottom of each section.
 - Live scores: linear 49.7% of 857 h (frozen 50.1%); trees 49% of 306 h (linear 51% same hours); sentinel since the gap
   features (12-13 20:49): 53.2% of 457 vs majority 52.7%, repeat 48.8% → no edge over majority live yet;
   ≥55% conf 51.9% of 135 vs majority 54.1%. Last 6 h 36% of 36. Daily: no trade 12-17 (no variant passed guards).
+- 23:40 owner sent 4 TradingView screenshots of ~2% day-long swings and asked what the bots said. Turns (UTC, minute data):
+  top 12-14 00:19 3751.1 → bottom 12-14 23:34 3659.5 (−2.44%) → top 12-15 18:15 3731.3 (+1.96%) → bottom 12-16 16:35
+  3620.4 (−2.97%) → top 12-17 18:26 3724.5 (+2.88%).
+  Bots: sentinel/linear/trees never above 60–70% and mostly against the up-moves (sentinel said DOWN 71–79% of the time
+  during both up-moves). Only the tk.xau daily rule caught one: SHORT 12-14 00:05 at 3749.17, 14 min before the top
+  (stop 3824.15, TP 3599.20, still open). No signal for the other three.
+  Anecdote (n=5, NOT tested): bottoms came after long-liquidation cascades (1.65M$ over 6 h before 12-14; 1.47M$ in the
+  last hour before 12-16; typical hour 0, p90 77k) plus heavy big-trade selling in the last hour; tops came after a
+  +0.4–0.7% last-hour spike with short liquidations and FALLING OI (−0.5…−2.2%) = short squeeze, not new longs.
+  Hypothesis to test next (owner's real target): "forced-closing exhaustion" (liquidations/OI drop + spike) → reversal
+  over 1 day. OI 5-min archive exists for a year; liquidations only since 10-31 (collector).
