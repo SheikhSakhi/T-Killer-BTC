@@ -1,8 +1,8 @@
 # T-Killer: daily dashboard
 
-_Updated 2026-12-18 22:45 UTC · mode paper_
+_Updated 2026-12-19 22:45 UTC · mode paper_
 
-## Plan for 2026-12-19
+## Plan for 2026-12-20
 
 No variant passed the guards. **No trade tomorrow.** Sitting out is a position.
 
