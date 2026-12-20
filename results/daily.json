@@ -1,7 +1,7 @@
 {
  "plan": {
-  "day": "2026-12-20",
-  "made_at": "2026-12-19 22:45:53.455980+00:00",
+  "day": "2026-12-21",
+  "made_at": "2026-12-20 22:45:52.027064+00:00",
   "select": {
    "train": 90,
    "gap_val": 30,
@@ -10,18 +10,36 @@
    "min_val": 5,
    "min_coins": 3
   },
-  "candidates": [],
+  "candidates": [
+   {
+    "variant": "trend-204",
+    "sym": "SUIUSDT",
+    "params": {
+     "family": "trend",
+     "session": "europe",
+     "ret_min": 0.03,
+     "atr_k": 1.0,
+     "tp_r": 1.0,
+     "id": "trend-204"
+    },
+    "n_train": 36,
+    "mean_train": 0.308,
+    "t_train": 2.05,
+    "n_val": 11,
+    "mean_val": 0.349
+   }
+  ],
   "tested": 1812
  },
  "wf90": {
-  "trades": 31,
-  "win": 0.3548387096774194,
-  "avg_R": -0.23789288214005863,
-  "t_stat": -1.1814048763713831,
-  "total_R": -7.374679346341818,
-  "equity_mult": 0.9270797818989914,
+  "trades": 30,
+  "win": 0.3333333333333333,
+  "avg_R": -0.27730890329556895,
+  "t_stat": -1.3582605332946187,
+  "total_R": -8.31926709886707,
+  "equity_mult": 0.9184046441120853,
   "max_dd": -0.11098129825257919,
-  "days_with_candidates": 66
+  "days_with_candidates": 65
  },
  "wf365": {
   "trades": 63,
