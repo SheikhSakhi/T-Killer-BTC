@@ -1,7 +1,7 @@
 {
  "plan": {
-  "day": "2026-12-25",
-  "made_at": "2026-12-24 22:45:52.409509+00:00",
+  "day": "2026-12-26",
+  "made_at": "2026-12-25 22:45:37.381891+00:00",
   "select": {
    "train": 90,
    "gap_val": 30,
@@ -22,11 +22,11 @@
      "tp_r": 1.0,
      "id": "trend-204"
     },
-    "n_train": 35,
-    "mean_train": 0.346,
-    "t_train": 2.32,
-    "n_val": 10,
-    "mean_val": 0.089
+    "n_train": 36,
+    "mean_train": 0.36,
+    "t_train": 2.47,
+    "n_val": 9,
+    "mean_val": 0.004
    }
   ],
   "tested": 1812
@@ -49,7 +49,7 @@
   "total_R": 0.12972897392179839,
   "equity_mult": 0.9976199840148469,
   "max_dd": -0.11098129825257963,
-  "days_with_candidates": 170
+  "days_with_candidates": 171
  },
  "live": null
 }
