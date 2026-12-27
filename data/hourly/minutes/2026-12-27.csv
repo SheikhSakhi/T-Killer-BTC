@@ -1,0 +1,2 @@
+minute,open,high,low,close,buy_usd,sell_usd,trades,big_buy_usd,big_sell_usd,book5_imb,book20_imb,book5_imb_end,book20_imb_end,spread,liq_long_usd,liq_short_usd,premium,funding,oi
+2026-12-27 00:00,3646.79,3646.8,3646.79,3646.79,1181.56,19280.58,82,0.0,0.0,-0.3771126006761827,-0.3686120021551911,-0.2900170238459505,-0.3132005272491103,0.010000000000218279,0.0,0.0,3.0149434102177963e-05,0.0,107620.378
